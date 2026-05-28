@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Квест: Там, на неведомых дорожках | Небылица Моряница и Особняк Небылица</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a3c34;
+            color: #f5e7d3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        .quest-card {
+            background: #2e5a4c;
+            background-image: radial-gradient(circle at 20% 30%, #3b6b5a, #1f4538);
+            border: 4px solid #c9a45c;
+            border-radius: 30px;
+            padding: 30px 25px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(201, 164, 92, 0.3);
+            position: relative;
+        }
+        .quest-card::before {
+            content: "☽";
+            font-size: 60px;
+            color: #c9a45c;
+            opacity: 0.3;
+            position: absolute;
+            top: -10px;
+            right: 20px;
+        }
+        h1 {
+            font-family: 'Georgia', serif;
+            font-size: 1.9rem;
+            color: #ffd78b;
+            text-shadow: 2px 2px 0 #4a3a1e;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+        .subtitle {
+            font-style: italic;
+            color: #d4b87a;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        .step {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 20px 15px;
+            margin: 15px 0;
+            border: 1px dashed #c9a45c;
+            transition: all 0.3s ease;
+        }
+        .step h2 {
+            font-size: 1.3rem;
+            color: #f9e076;
+            margin-bottom: 10px;
+        }
+        .step-number {
+            color: #d4b87a;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .story-text {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            background: rgba(255,255,240,0.1);
+            padding: 12px;
+            border-radius: 10px;
+        }
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 50px;
+            border: 2px solid #c9a45c;
+            background: #fef9e7;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            margin-bottom: 10px;
+            color: #1a3c34;
+        }
+        button {
+            background: #c9a45c;
+            border: none;
+            color: #1a3c34;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 0 #7a5d2e;
+            transition: all 0.1s ease;
+            width: 100%;
+        }
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #7a5d2e;
+        }
+        button:disabled {
+            opacity: 0.6;
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #7a5d2e;
+            cursor: not-allowed;
+        }
+        .error-msg {
+            color: #ffb0a0;
+            font-weight: bold;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+        .success-msg {
+            color: #b0ffb0;
+            font-weight: bold;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+        .hidden {
+            display: none;
+        }
+        /* Финальный экран */
+        #win-screen {
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            padding: 25px 20px;
+            margin-top: 20px;
+            border: 2px solid #ffd78b;
+        }
+        #win-screen h2 {
+            color: #f9e076;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        #win-screen .museum-name {
+            color: #ffd78b;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+        .social-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .social-btn {
+            display: block;
+            background: #f9e076;
+            color: #1a3c34;
+            text-decoration: none;
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0 #b0903e;
+            text-align: center;
+        }
+        .social-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #b0903e;
+        }
+        .social-btn.vk {
+            background: #4a76a8;
+            color: white;
+            box-shadow: 0 4px 0 #345078;
+        }
+        .prize-note {
+            background: #fef9e7;
+            color: #1a3c34;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            border: 2px dashed #c9a45c;
+        }
+        .vk-icon {
+            font-size: 1.2rem;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="quest-card">
+        <h1>Там, на неведомых дорожках</h1>
+        <p class="subtitle">Сказочный квест от музеев</p>
+        <p class="subtitle" style="font-size:1rem; margin-bottom:15px;">✨ <strong>«Небылица Моряница»</strong> и <strong>«Особняк Небылица»</strong> ✨</p>
+
+        <!-- ЗАГАДКА 1 (самая простая) -->
+        <div id="step1" class="step">
+            <p class="step-number">🌊 Загадка 1 из 5</p>
+            <h2>Золотая чешуя</h2>
+            <p class="story-text">В море-океане, на дне песчаном, жила волшебная рыба. Могла она желания исполнять, да только жадная старуха у синего моря всё просила и просила... <br><br><b>Какую рыбу поймал старик неводом?</b></p>
+            <input type="text" id="answer1" placeholder="Введи название рыбы" autocomplete="off">
+            <button onclick="checkStep(1)">Ответить</button>
+            <p id="error1" class="error-msg"></p>
+            <p id="success1" class="success-msg"></p>
+        </div>
+
+        <!-- ЗАГАДКА 2 -->
+        <div id="step2" class="step hidden">
+            <p class="step-number">🏚️ Загадка 2 из 5</p>
+            <h2>Избушка на курьих ножках</h2>
+            <p class="story-text">Стоит в лесу дом не простой — на курьих ножках. К лесу задом, к молодцу передом. <br><br><b>Какую фразу нужно сказать, чтобы избушка повернулась?</b></p>
+            <input type="text" id="answer2" placeholder="Введи волшебную фразу" autocomplete="off">
+            <button onclick="checkStep(2)">Произнести</button>
+            <p id="error2" class="error-msg"></p>
+            <p id="success2" class="success-msg"></p>
+        </div>
+
+        <!-- ЗАГАДКА 3 -->
+        <div id="step3" class="step hidden">
+            <p class="step-number">🌸 Загадка 3 из 5</p>
+            <h2>Подарок для младшей дочери</h2>
+            <p class="story-text">У купца было три дочери. Старшая попросила венец, средняя — зеркальце, а младшая попросила подарок, который рос в саду у чудища заморского... <br><br><b>Что попросила младшая дочь?</b></p>
+            <input type="text" id="answer3" placeholder="Введи ответ" autocomplete="off">
+            <button onclick="checkStep(3)">Ответить</button>
+            <p id="error3" class="error-msg"></p>
+            <p id="success3" class="success-msg"></p>
+        </div>
+
+        <!-- ЗАГАДКА 4 -->
+        <div id="step4" class="step hidden">
+            <p class="step-number">🍎 Загадка 4 из 5</p>
+            <h2>Молодильное яблочко</h2>
+            <p class="story-text">Катится, катится по серебряному блюдечку, показывает города и поля, моря и леса. Не простое оно, а волшебное... <br><br><b>Что это за предмет?</b></p>
+            <input type="text" id="answer4" placeholder="Введи ответ" autocomplete="off">
+            <button onclick="checkStep(4)">Ответить</button>
+            <p id="error4" class="error-msg"></p>
+            <p id="success4" class="success-msg"></p>
+        </div>
+
+        <!-- ЗАГАДКА 5 (самая сложная) -->
+        <div id="step5" class="step hidden">
+            <p class="step-number">🗝️ Загадка 5 из 5</p>
+            <h2>Кощеева тайна</h2>
+            <p class="story-text">У Кощея над златом чахнет, у царя под горой хранится. Не простая вещица — любые замки отпирает, любые двери открывает. <br><br><b>Что это за волшебный предмет?</b></p>
+            <input type="text" id="answer5" placeholder="Твой ответ" autocomplete="off">
+            <button onclick="checkStep(5)">Открыть</button>
+            <p id="error5" class="error-msg"></p>
+            <p id="success5" class="success-msg"></p>
+        </div>
+
+        <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+        <div id="win-screen" class="hidden">
+            <h2>🎉 Чудо свершилось! 🎉</h2>
+            <p style="font-size:1.1rem; margin-bottom:5px;">Ты настоящий знаток русских сказок!</p>
+            <p style="margin-bottom:15px;">Поздравляем от музеев:</p>
+            <p class="museum-name">🌊 Небылица Моряница</p>
+            <p style="margin:5px 0;">и</p>
+            <p class="museum-name" style="margin-bottom:15px;">🏰 Особняк Небылица</p>
+
+            <p style="font-size:1rem; margin-bottom:10px;">📲 <strong>Подпишись на наши сообщества ВКонтакте:</strong></p>
+
+            <div class="social-buttons">
+                <!-- ЗАМЕНИТЕ ССЫЛКИ НА РЕАЛЬНЫЕ -->
+                <a href="https://vk.com/nebylitsamuseum" target="_blank" class="social-btn vk">
+                    <span class="vk-icon">📱</span> Особняк Небылица
+                </a>
+                <a href="https://vk.com/nebylitsa_moryanitsa" target="_blank" class="social-btn vk">
+                    <span class="vk-icon">📱</span> Небылица Моряница
+                </a>
+            </div>
+
+            <div class="prize-note">
+                🎁 <strong>Покажи этот экран и экран подписки сотруднику музея, чтобы получить подарок!</strong> 🎁
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Правильные ответы для каждой загадки
+        function checkStep(stepNumber) {
+            const answer = document.getElementById('answer' + stepNumber).value.trim().toLowerCase();
+            const errorEl = document.getElementById('error' + stepNumber);
+            const successEl = document.getElementById('success' + stepNumber);
+            let isCorrect = false;
+
+            switch(stepNumber) {
+                case 1:
+                    // Принимаем: золотая рыбка, рыбка
+                    if (answer === 'золотая рыбка' || answer === 'рыбка' || answer === 'золотую рыбку') {
+                        isCorrect = true;
+                    }
+                    break;
+                case 2:
+                    // Принимаем варианты фразы про избушку
+                    if (answer.includes('к лесу задом') || answer.includes('ко мне передом') || 
+                        answer === 'избушка избушка повернись к лесу задом ко мне передом' ||
+                        answer === 'избушка повернись к лесу задом ко мне передом' ||
+                        answer === 'избушка избушка встань к лесу задом ко мне передом') {
+                        isCorrect = true;
+                    }
+                    break;
+                case 3:
+                    // Принимаем: аленький цветочек, цветочек аленький, аленький цветок
+                    if (answer.includes('аленький') || answer.includes('цветочек') || 
+                        answer === 'аленький цветочек' || answer === 'цветочек аленький' ||
+                        answer === 'аленький цветок') {
+                        isCorrect = true;
+                    }
+                    break;
+                case 4:
+                    // Принимаем: яблочко, яблоко, молодильное яблочко, наливное яблочко, серебряное блюдечко и наливное яблочко
+                    if (answer.includes('яблочко') || answer.includes('яблоко') || 
+                        answer.includes('наливное') || answer.includes('молодильное') ||
+                        answer === 'серебряное блюдечко и наливное яблочко') {
+                        isCorrect = true;
+                    }
+                    break;
+                case 5:
+                    // Принимаем: ключ, золотой ключ, золотой ключик
+                    if (answer === 'ключ' || answer === 'золотой ключ' || 
+                        answer === 'золотой ключик' || answer === 'ключик') {
+                        isCorrect = true;
+                    }
+                    break;
+            }
+
+            if (isCorrect) {
+                // Показываем сообщение об успехе
+                errorEl.innerText = '';
+                successEl.innerText = '✅ Верно! Молодец!';
+                
+                // Блокируем поле и кнопку
+                document.getElementById('answer' + stepNumber).disabled = true;
+                document.querySelector('#step' + stepNumber + ' button').disabled = true;
+                
+                // Показываем следующую загадку или финальный экран
+                if (stepNumber < 5) {
+                    setTimeout(() => {
+                        document.getElementById('step' + stepNumber).classList.add('hidden');
+                        document.getElementById('step' + (stepNumber + 1)).classList.remove('hidden');
+                    }, 800);
+                } else {
+                    // Финальный экран
+                    setTimeout(() => {
+                        document.getElementById('step5').classList.add('hidden');
+                        document.getElementById('win-screen').classList.remove('hidden');
+                    }, 800);
+                }
+            } else {
+                // Показываем ошибку
+                successEl.innerText = '';
+                switch(stepNumber) {
+                    case 1:
+                        errorEl.innerText = '❌ Неверно. Вспомни, какого цвета была та рыбка...';
+                        break;
+                    case 2:
+                        errorEl.innerText = '❌ Почти! Вспомни точные слова: "Избушка, избушка...';
+                        break;
+                    case 3:
+                        errorEl.innerText = '❌ Подумай, какой цветок искало чудище лесное?';
+                        break;
+                    case 4:
+                        errorEl.innerText = '❌ Оно катится по блюдечку и всё показывает...';
+                        break;
+                    case 5:
+                        errorEl.innerText = '❌ Подумай, что в сказках открывает любые замки?';
+                        break;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
